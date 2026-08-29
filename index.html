@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1D9E75">
+<meta name="description" content="283 espaços esportivos públicos de Londrina — grupos, torneios e agendamento">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LondrinaArena">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>LondrinaArena</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#f5f4f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.app{max-width:520px;margin:0 auto;background:#fff;min-height:100%;display:flex;flex-direction:column;position:relative}
+/* TOP BAR */
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:.5px solid #e5e3dd;background:#fff;position:sticky;top:0;z-index:100}
+.logo{width:32px;height:32px;border-radius:8px;background:#1D9E75;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.appname{font-size:15px;font-weight:600;color:#1a1a18}
+.appsub{font-size:10px;color:#888780}
+/* NAV */
+.nav{display:flex;border-bottom:.5px solid #e5e3dd;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:56px;z-index:99}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex:none;padding:10px 13px;font-size:12px;color:#888780;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;font-weight:500}
+.nb.active{color:#1D9E75;border-bottom-color:#1D9E75}
+/* SCREENS */
+.sc{display:none;padding:14px;flex:1}
+.sc.active{display:block}
+/* STATS */
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.sc2{background:#f5f4f0;border-radius:10px;padding:10px 6px;text-align:center}
+.sn{font-size:18px;font-weight:700;color:#1D9E75}
+.sl{font-size:9px;color:#888780;margin-top:2px}
+/* SECTION TITLE */
+.sec{font-size:10px;font-weight:600;color:#888780;text-transform:uppercase;letter-spacing:.05em;margin:0 0 9px}
+/* FILTERS */
+.frow{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.flt{padding:4px 11px;border-radius:20px;font-size:11px;border:.5px solid #ddd;background:none;cursor:pointer;color:#666;font-weight:500}
+.flt.on{background:#1D9E75;color:#fff;border-color:#1D9E75}
+/* SEARCH */
+.sbar{width:100%;border:.5px solid #ddd;border-radius:10px;padding:8px 12px;font-size:13px;background:#f5f4f0;color:#1a1a18;margin-bottom:10px}
+.cnt{font-size:11px;color:#888780;margin-bottom:7px}
+/* LIST */
+.lw{border:.5px solid #e5e3dd;border-radius:12px;overflow:hidden}
+.li{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-bottom:.5px solid #f0ede6;cursor:pointer;transition:background .1s}
+.li:last-child{border-bottom:none}
+.li:active{background:#f5f4f0}
+.lic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-top:1px}
+.t-a{background:#E1F5EE}.t-c{background:#EAF3DE}.t-q{background:#E6F1FB}.t-g{background:#FBEAF0}.t-ar{background:#FAEEDA}.t-p{background:#EEEDFE}
+.in{font-size:13px;font-weight:600;color:#1a1a18;line-height:1.3}
+.is{font-size:10px;color:#888780;margin-top:2px}
+/* BADGES */
+.bd{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;margin-top:4px}
+.bn{background:#E6F1FB;color:#185FA5}.bs{background:#FBEAF0;color:#993556}
+.bl{background:#EAF3DE;color:#3B6D11}.bo{background:#FAEEDA;color:#854F0B}
+.bc{background:#E1F5EE;color:#0F6E56}.bd2{background:#EEEDFE;color:#534AB7}
+/* MAP */
+.map-wrap{position:relative;width:100%;height:300px;border:.5px solid #e5e3dd;border-radius:12px;overflow:hidden;background:#e8e4db;margin-bottom:10px;touch-action:none}
+.map-tooltip{position:absolute;background:#fff;border:.5px solid #e5e3dd;border-radius:8px;padding:7px 10px;font-size:11px;color:#1a1a18;min-width:130px;max-width:175px;pointer-events:none;z-index:10;display:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.map-legend{position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,.92);border:.5px solid #e5e3dd;border-radius:8px;padding:6px 8px;font-size:10px;color:#666}
+.leg-row{display:flex;align-items:center;gap:5px;margin-bottom:3px;color:#555}
+.leg-row:last-child{margin-bottom:0}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.map-ctrl{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px}
+.mc{width:30px;height:30px;background:rgba(255,255,255,.92);border:.5px solid #e5e3dd;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#333;font-weight:600}
+/* GROUPS */
+.gc{background:#f5f4f0;border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.gh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.gn{font-size:13px;font-weight:600;color:#1a1a18}
+.gm{font-size:10px;color:#888780;margin-top:3px}
+.jb{padding:5px 12px;border-radius:20px;background:#1D9E75;color:#fff;border:none;font-size:11px;cursor:pointer;font-weight:600;flex-shrink:0}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.hs{background:#fff;border:.5px solid #e5e3dd;border-radius:8px;padding:7px 9px;font-size:10px}
+.hd{font-weight:600;color:#1a1a18}.ht{color:#888780;margin-top:1px}
+.av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+.av1{background:#B5D4F4;color:#0C447C}.av2{background:#9FE1CB;color:#085041}
+.av3{background:#F4C0D1;color:#72243E}.av4{background:#FAC775;color:#633806}
+.av5{background:#CECBF6;color:#3C3489}.avm{background:#fff;color:#888780;border:.5px solid #ddd}
+/* BRACKET */
+.bkt{background:#f5f4f0;border-radius:12px;padding:12px;margin-bottom:12px}
+.rds{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.rds::-webkit-scrollbar{height:3px}.rds::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
+.rd{flex:none}
+.rl{font-size:10px;color:#888780;margin-bottom:5px;text-align:center;font-weight:500}
+.mt{background:#fff;border:.5px solid #e5e3dd;border-radius:8px;padding:5px 9px;margin-bottom:5px;min-width:118px}
+.mt-t{font-size:11px;padding:2px 0;display:flex;justify-content:space-between;gap:4px}
+.mt-t.win{font-weight:700;color:#1D9E75}.mt-t.lose{color:#aaa}
+.mdv{border:none;border-top:.5px solid #f0ede6;margin:1px 0}
+.tbd{font-size:10px;color:#aaa;font-style:italic;padding:3px 0}
+.fl{font-size:11px;font-weight:600;margin-bottom:8px;color:#1a1a18}
+/* TOURISM */
+.tc{border:.5px solid #e5e3dd;border-radius:12px;overflow:hidden;margin-bottom:9px}
+.th{background:#E1F5EE;padding:9px 12px;display:flex;align-items:center;gap:8px}
+.tt{font-size:12px;font-weight:600;color:#085041}
+.tb{padding:10px 12px}
+.td{font-size:12px;color:#666;line-height:1.55}
+/* FORM */
+.lb{font-size:11px;color:#666;margin-top:11px;display:block;font-weight:500}
+.lb:first-child{margin-top:0}
+input[type=text],input[type=email],select,textarea{
+  width:100%;border:.5px solid #ddd;border-radius:9px;padding:8px 10px;
+  font-size:13px;background:#f5f4f0;color:#1a1a18;margin-top:4px;
+  -webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:56px}
+.sb2{margin-top:13px;width:100%;padding:12px;background:#1D9E75;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.01em}
+.rr{display:flex;gap:10px;margin-top:5px;flex-wrap:wrap}
+.ro{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:8px}
+.cal-day{text-align:center;font-size:10px;color:#888780;padding:3px 0;font-weight:500}
+.cal-cell{text-align:center;font-size:12px;padding:5px 2px;border-radius:7px;cursor:pointer;color:#1a1a18}
+.cal-cell:active{opacity:.7}
+.cal-cell.occ{background:#E1F5EE;color:#085041;font-weight:600}
+.cal-cell.sel{background:#1D9E75;color:#fff;font-weight:700}
+.cal-cell.dis{color:#ccc;cursor:default}
+/* SLOTS */
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.slot{padding:7px 4px;border:.5px solid #ddd;border-radius:9px;text-align:center;font-size:11px;cursor:pointer;color:#1a1a18;line-height:1.3;font-weight:500}
+.slot:active{opacity:.7}
+.slot.taken{background:#f5f4f0;color:#bbb;cursor:default;text-decoration:line-through}
+.slot.sel{background:#1D9E75;color:#fff;border-color:#1D9E75}
+/* CONFIRM */
+.conf-box{background:#E1F5EE;border:.5px solid #9FE1CB;border-radius:10px;padding:11px 13px;font-size:12px;color:#085041;display:none;line-height:1.6}
+/* LOCAL SEARCH */
+.local-srch{position:relative}
+.srch-res{position:absolute;top:100%;left:0;right:0;background:#fff;border:.5px solid #ddd;border-radius:9px;max-height:180px;overflow-y:auto;z-index:50;display:none;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.srch-item{padding:9px 11px;font-size:12px;cursor:pointer;color:#1a1a18;border-bottom:.5px solid #f0ede6}
+.srch-item:last-child{border-bottom:none}
+.srch-item:active{background:#f5f4f0}
+/* REG GRID */
+.reg-g{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px}
+.rg{background:#f5f4f0;border-radius:9px;padding:8px;text-align:center;cursor:pointer;border:.5px solid #e5e3dd}
+.rg.sel{border-color:#1D9E75;background:#E1F5EE}
+.rn{font-size:16px;font-weight:700;color:#1a1a18}
+.rl2{font-size:10px;color:#888780;margin-top:1px}
+/* INSTALL BANNER */
+.install-banner{display:none;align-items:center;gap:10px;padding:10px 14px;background:#E1F5EE;border-bottom:.5px solid #9FE1CB}
+.install-banner.show{display:flex}
+.ib-text{flex:1;font-size:12px;color:#085041;font-weight:500}
+.ib-btn{padding:5px 13px;background:#1D9E75;color:#fff;border:none;border-radius:20px;font-size:12px;cursor:pointer;font-weight:600;flex-shrink:0}
+.ib-close{background:none;border:none;color:#0F6E56;font-size:18px;cursor:pointer;padding:0 4px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <div class="ib-text">📲 Instale o LondrinaArena no seu celular!</div>
+  <button class="ib-btn" id="install-btn">Instalar</button>
+  <button class="ib-close" id="install-close">×</button>
+</div>
+
+<div class="topbar">
+  <div class="logo">LA</div>
+  <div><div class="appname">LondrinaArena</div><div class="appsub">283 espaços FEL/CMELL · Londrina-PR</div></div>
+</div>
+
+<div class="nav" id="nav">
+  <button class="nb active" onclick="showSc('mapa',this)">🗺 Mapa</button>
+  <button class="nb" onclick="showSc('locais',this)">📍 Locais</button>
+  <button class="nb" onclick="showSc('grupos',this)">👥 Grupos</button>
+  <button class="nb" onclick="showSc('torneios',this)">🏆 Torneios</button>
+  <button class="nb" onclick="showSc('turismo',this)">🎭 Turismo</button>
+  <button class="nb" onclick="showSc('cadastro',this)">📝 Cadastro</button>
+</div>
+
+<!-- MAPA -->
+<div id="sc-mapa" class="sc active">
+  <div class="stg">
+    <div class="sc2"><div class="sn">104</div><div class="sl">Academias AL</div></div>
+    <div class="sc2"><div class="sn">74</div><div class="sl">Campos</div></div>
+    <div class="sc2"><div class="sn">68</div><div class="sl">Quadras</div></div>
+    <div class="sc2"><div class="sn">37</div><div class="sl">Outros</div></div>
+  </div>
+  <div class="frow" id="map-filters">
+    <button class="flt on" onclick="mapFilter('todos',this)">Todos</button>
+    <button class="flt" onclick="mapFilter('Academia ao Ar Livre',this)">Academia AL</button>
+    <button class="flt" onclick="mapFilter('Campo de Futebol',this)">Campos</button>
+    <button class="flt" onclick="mapFilter('Quadra',this)">Quadras</button>
+    <button class="flt" onclick="mapFilter('Ginásio',this)">Ginásios</button>
+    <button class="flt" onclick="mapFilter('Arena',this)">Arenas</button>
+    <button class="flt" onclick="mapFilter('Pista',this)">Pistas</button>
+  </div>
+  <div class="map-wrap" id="map-wrap">
+    <canvas id="map-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%"></canvas>
+    <div class="map-tooltip" id="map-tt"></div>
+    <div class="map-legend">
+      <div class="leg-row"><div class="leg-dot" style="background:#1D9E75"></div>Academia AL</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#378ADD"></div>Campo futebol</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#BA7517"></div>Quadra</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#D4537E"></div>Ginásio</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#7F77DD"></div>Arena/Pista</div>
+    </div>
+    <div class="map-ctrl">
+      <div class="mc" onclick="mapZoom(1.3)">+</div>
+      <div class="mc" onclick="mapZoom(0.77)">−</div>
+      <div class="mc" onclick="mapReset()">⌂</div>
+    </div>
+  </div>
+  <div id="map-sel" style="font-size:11px;color:#888780;text-align:center;padding:4px 0">Toque em um ponto para ver detalhes</div>
+</div>
+
+<!-- LOCAIS -->
+<div id="sc-locais" class="sc">
+  <div class="reg-g" id="reg-g">
+    <div class="rg sel" onclick="filtReg('Todas',this)"><div class="rn">283</div><div class="rl2">Todas</div></div>
+    <div class="rg" onclick="filtReg('Norte',this)"><div class="rn">84</div><div class="rl2">Norte</div></div>
+    <div class="rg" onclick="filtReg('Oeste',this)"><div class="rn">72</div><div class="rl2">Oeste</div></div>
+    <div class="rg" onclick="filtReg('Sul',this)"><div class="rn">51</div><div class="rl2">Sul</div></div>
+    <div class="rg" onclick="filtReg('Leste',this)"><div class="rn">44</div><div class="rl2">Leste</div></div>
+    <div class="rg" onclick="filtReg('Central',this)"><div class="rn">23</div><div class="rl2">Central</div></div>
+    <div class="rg" onclick="filtReg('Distrito',this)"><div class="rn">9+</div><div class="rl2">Distritos</div></div>
+  </div>
+  <div class="frow">
+    <button class="flt on" onclick="filtTp('Todos',this)">Todos</button>
+    <button class="flt" onclick="filtTp('Academia',this)">Academia AL</button>
+    <button class="flt" onclick="filtTp('Campo',this)">Campo fut.</button>
+    <button class="flt" onclick="filtTp('Quadra',this)">Quadra</button>
+    <button class="flt" onclick="filtTp('Ginásio',this)">Ginásio</button>
+    <button class="flt" onclick="filtTp('Arena',this)">Arena</button>
+    <button class="flt" onclick="filtTp('Pista',this)">Pista</button>
+  </div>
+  <input class="sbar" type="text" placeholder="Buscar por nome ou bairro..." oninput="filtSrch(this.value)">
+  <div class="cnt" id="lcnt">Mostrando 283 espaços</div>
+  <div class="lw" id="lloc"></div>
+</div>
+
+<!-- GRUPOS -->
+<div id="sc-grupos" class="sc">
+  <div class="frow">
+    <button class="flt on" onclick="filtGrp('todos',this)">Todos</button>
+    <button class="flt" onclick="filtGrp('Futebol',this)">Futebol</button>
+    <button class="flt" onclick="filtGrp('Corrida',this)">Corrida</button>
+    <button class="flt" onclick="filtGrp('Basquete',this)">Basquete</button>
+    <button class="flt" onclick="filtGrp('Vôlei',this)">Vôlei</button>
+    <button class="flt" onclick="filtGrp('Skate',this)">Skate</button>
+    <button class="flt" onclick="filtGrp('Ciclismo',this)">Ciclismo</button>
+  </div>
+  <p class="sec">Grupos por bairro</p>
+  <div id="grp-list"></div>
+  <button style="width:100%;padding:10px;background:#E1F5EE;color:#0F6E56;border:.5px solid #9FE1CB;border-radius:10px;font-size:13px;cursor:pointer;margin-top:4px;font-weight:600">+ Criar novo grupo</button>
+</div>
+
+<!-- TORNEIOS -->
+<div id="sc-torneios" class="sc">
+  <div class="stg">
+    <div class="sc2"><div class="sn" style="color:#1D9E75">4</div><div class="sl">Ativos</div></div>
+    <div class="sc2"><div class="sn">12</div><div class="sl">Times</div></div>
+    <div class="sc2"><div class="sn">3</div><div class="sl">Próx. jogos</div></div>
+    <div class="sc2"><div class="sn">283</div><div class="sl">Locais</div></div>
+  </div>
+  <p class="sec">Copa Zerão de Futebol</p>
+  <div class="bkt">
+    <div class="fl">8 equipes · Campo Zerão, Centro</div>
+    <div class="rds">
+      <div class="rd">
+        <div class="rl">Quartas</div>
+        <div class="mt"><div class="mt-t win">Pelada Zerão <span>2</span></div><hr class="mdv"><div class="mt-t lose">FC Botânico <span>0</span></div></div>
+        <div class="mt"><div class="mt-t win">Unidos Igapó <span>3</span></div><hr class="mdv"><div class="mt-t lose">Shangri-lá FC <span>1</span></div></div>
+        <div class="mt"><div class="mt-t win">Maracanã Stars <span>1</span></div><hr class="mdv"><div class="mt-t lose">Ikeda Sport <span>0</span></div></div>
+        <div class="mt"><div class="mt-t win">Vila Nova SC <span>2</span></div><hr class="mdv"><div class="mt-t lose">Bosque FC <span>2</span></div></div>
+      </div>
+      <div class="rd">
+        <div class="rl">Semifinal</div>
+        <div class="mt"><div class="mt-t win">Pelada Zerão</div><hr class="mdv"><div class="mt-t">Unidos Igapó</div></div>
+        <div class="mt" style="margin-top:38px"><div class="mt-t">Maracanã Stars</div><hr class="mdv"><div class="mt-t">Vila Nova SC</div></div>
+      </div>
+      <div class="rd">
+        <div class="rl">Final</div>
+        <div class="mt" style="margin-top:32px"><div class="tbd">A definir</div><hr class="mdv"><div class="tbd">A definir</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="sec">Corrida 5k — Praça da Juventude Norte</p>
+  <div class="bkt">
+    <div class="fl">Av. Henrique Mansano 697, Santa Monica</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+      <div class="mt"><div class="mt-t win">Corredores Igapó <span>22:14</span></div></div>
+      <div class="mt"><div class="mt-t">Atletismo LDA <span>22:38</span></div></div>
+      <div class="mt"><div class="mt-t">Zerão Runners <span>23:01</span></div></div>
+      <div class="mt"><div class="mt-t lose">Vivi Xavier Run <span>23:45</span></div></div>
+    </div>
+  </div>
+  <button style="width:100%;padding:10px;background:#E1F5EE;color:#0F6E56;border:.5px solid #9FE1CB;border-radius:10px;font-size:13px;cursor:pointer;font-weight:600">+ Criar novo torneio</button>
+</div>
+
+<!-- TURISMO -->
+<div id="sc-turismo" class="sc">
+  <p class="sec">Cultura e turismo</p>
+  <div class="tc"><div class="th"><span style="font-size:15px">🎭</span><div class="tt">Cine Teatro Universitário Ouro Verde</div></div><div class="tb"><div class="td">Arquitetura modernista de 1952. Sedia o FILO — Festival Internacional de Londrina. Administrado pela UEL, tombado pelo patrimônio cultural do Paraná.</div><div style="margin-top:5px"><span class="bd bc">Teatro</span></div></div></div>
+  <div class="tc"><div class="th"><span style="font-size:15px">🏛️</span><div class="tt">Museu Histórico de Londrina</div></div><div class="tb"><div class="td">Antiga Estação Ferroviária (1946–49). Acervo com mais de 50 mil peças. Entrada gratuita, ter. a dom.</div><div style="margin-top:5px"><span class="bd bn">Museu</span></div></div></div>
+  <div class="tc"><div class="th"><span style="font-size:15px">🌌</span><div class="tt">Planetário de Londrina (UEL)</div></div><div class="tb"><div class="td">Atende 85 mil pessoas/ano. Sessões com astrônomos. Agendamento obrigatório.</div><div style="margin-top:5px"><span class="bd bl">Ciência</span></div></div></div>
+  <div class="tc"><div class="th"><span style="font-size:15px">🎨</span><div class="tt">Museu de Arte de Londrina</div></div><div class="tb"><div class="td">Prédio de Vilanova Artigas e Carlos Cascaldi (antiga rodoviária). Tombado pelo IPHAN.</div><div style="margin-top:5px"><span class="bd bs">Arte</span></div></div></div>
+  <div class="tc"><div class="th"><span style="font-size:15px">☕</span><div class="tt">Rota do Café</div></div><div class="tb"><div class="td">8 municípios do norte do Paraná. Fazendas históricas, degustação e cultura cafeeira.</div><div style="margin-top:5px"><span class="bd bo">Gastronomia</span></div></div></div>
+  <div class="tc"><div class="th"><span style="font-size:15px">⛪</span><div class="tt">Catedral Metropolitana</div></div><div class="tb"><div class="td">Vitrais gigantes na fachada. Visível de vários pontos da cidade. Terceira edificação desde 1934.</div><div style="margin-top:5px"><span class="bd bd2">Patrimônio</span></div></div></div>
+</div>
+
+<!-- CADASTRO -->
+<div id="sc-cadastro" class="sc">
+  <div class="frow">
+    <button class="flt on" id="ci" onclick="setCad('ind')">Individual</button>
+    <button class="flt" id="cg" onclick="setCad('grp')">Grupo</button>
+  </div>
+  <div id="form-ind">
+    <p class="sec">Seu perfil</p>
+    <label class="lb">Nome completo</label>
+    <input type="text" placeholder="ex: João Silva" id="f-nome">
+    <label class="lb">E-mail</label>
+    <input type="email" placeholder="joao@email.com" id="f-email">
+    <label class="lb">Região</label>
+    <select><option>Norte</option><option>Sul</option><option>Leste</option><option>Oeste</option><option>Central</option><option>Distritos</option></select>
+    <label class="lb">Esportes de interesse</label>
+    <div class="frow" style="margin-top:4px">
+      <button class="flt" onclick="toggleFlt(this)">Futebol</button>
+      <button class="flt" onclick="toggleFlt(this)">Corrida</button>
+      <button class="flt" onclick="toggleFlt(this)">Vôlei</button>
+      <button class="flt" onclick="toggleFlt(this)">Basquete</button>
+      <button class="flt" onclick="toggleFlt(this)">Skate</button>
+      <button class="flt" onclick="toggleFlt(this)">Ciclismo</button>
+    </div>
+    <label class="lb">Nível</label>
+    <select><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select>
+    <div id="err-ind" style="font-size:11px;color:#c0392b;margin-top:6px;display:none"></div>
+    <button class="sb2" onclick="submitInd()">Criar perfil</button>
+  </div>
+  <div id="form-grp" style="display:none">
+    <p class="sec">Seu grupo</p>
+    <label class="lb">Nome do grupo</label>
+    <input type="text" placeholder="ex: Pelada do Zerão" id="g-nome">
+    <label class="lb">Esporte</label>
+    <select><option>Futebol</option><option>Futsal</option><option>Vôlei</option><option>Basquete</option><option>Corrida</option><option>Ciclismo</option><option>Skate</option><option>BMX</option><option>Outro</option></select>
+    <label class="lb">Local de treino — buscar base FEL</label>
+    <div class="local-srch">
+      <input type="text" placeholder="Digite nome do bairro ou local..." id="g-local" oninput="srchLocal(this.value)" autocomplete="off">
+      <div class="srch-res" id="srch-res"></div>
+    </div>
+    <label class="lb">Local selecionado</label>
+    <input type="text" id="g-local-sel" placeholder="— nenhum selecionado —" readonly style="background:#f5f4f0;color:#888780">
+    <label class="lb">Dias e horários</label>
+    <textarea placeholder="ex: Terça e quinta 19h–21h, sábado 07h–09h" id="g-hora"></textarea>
+    <label class="lb">Número de membros</label>
+    <input type="text" placeholder="ex: 15">
+    <label class="lb">Participar de torneios?</label>
+    <div class="rr">
+      <label class="ro"><input type="radio" name="torn" checked> Sim, quero competir</label>
+      <label class="ro"><input type="radio" name="torn"> Não por enquanto</label>
+    </div>
+    <div id="err-grp" style="font-size:11px;color:#c0392b;margin-top:6px;display:none"></div>
+    <button class="sb2" onclick="submitGrp()">Cadastrar grupo</button>
+  </div>
+
+  <!-- AGENDAMENTO -->
+  <div id="form-agd" style="display:none;margin-top:14px;padding-top:14px;border-top:.5px solid #e5e3dd">
+    <p class="sec">Agendar uso do local</p>
+    <label class="lb">Local</label>
+    <select style="margin-bottom:8px">
+      <option>Campo de Futebol Zerão — Centro</option>
+      <option>Quadra Poliesportiva Vila Nova — Central</option>
+      <option>AAL Barragem Lago Igapó — Sul</option>
+      <option>Quadra de Areia Aterro Igapó — Oeste</option>
+      <option>Ginásio Moringão — Central</option>
+      <option>Praça da Juventude Norte — Norte</option>
+      <option>Arena Meu Campinho Jd Leonor — Oeste</option>
+    </select>
+    <p class="sec">Escolher data — setembro 2026</p>
+    <div class="cal-grid" id="cal-head"></div>
+    <div class="cal-grid" id="cal-body"></div>
+    <p class="sec" id="slots-title" style="display:none">Horários disponíveis</p>
+    <div class="slot-grid" id="slot-grid"></div>
+    <div class="conf-box" id="conf-box"></div>
+  </div>
+
+  <button style="width:100%;padding:10px;background:#E6F1FB;color:#185FA5;border:.5px solid #B5D4F4;border-radius:10px;font-size:13px;cursor:pointer;margin-top:12px;font-weight:600" onclick="toggleAgd()">
+    <span id="agd-toggle-lbl">+ Agendar uso de local</span>
+  </button>
+</div>
+
+</div><!-- /app -->
+
+<script>
+const LOCAIS=[
+  {n:"AAL Anfiteatro Zerão",b:"Ipiranga",t:"Academia ao Ar Livre",r:"Central",lat:-23.3025,lng:-51.1785},
+  {n:"AAL Zerão",b:"Ipanema",t:"Academia ao Ar Livre",r:"Central",lat:-23.2990,lng:-51.1830},
+  {n:"AAL Bosque Central",b:"Centro",t:"Academia ao Ar Livre",r:"Central",lat:-23.3050,lng:-51.1700},
+  {n:"AAL CSU",b:"Portuguesa",t:"Academia ao Ar Livre",r:"Central",lat:-23.3010,lng:-51.1740},
+  {n:"AAL Lago Igapó II",b:"Guanabara",t:"Academia ao Ar Livre",r:"Central",lat:-23.3160,lng:-51.1880},
+  {n:"AAL Vila Nova",b:"Vila Nova",t:"Academia ao Ar Livre",r:"Central",lat:-23.3040,lng:-51.1760},
+  {n:"AAL Terminal Rodoviário",b:"Vila Casoni",t:"Academia ao Ar Livre",r:"Central",lat:-23.3090,lng:-51.1650},
+  {n:"AAL Vivi Xavier",b:"Vivi Xavier",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2780,lng:-51.1660},
+  {n:"AAL Lago Norte",b:"Milton Gavetti",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2750,lng:-51.1720},
+  {n:"AAL Luiz de Sá",b:"Luiz de Sá",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2820,lng:-51.1580},
+  {n:"AAL Parque Ouro Verde",b:"Ouro Verde",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2690,lng:-51.1500},
+  {n:"AAL Jardim dos Alpes",b:"Jardim dos Alpes",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2730,lng:-51.1440},
+  {n:"AAL Alto da Boa Vista",b:"Jd Alto da Boa Vista",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2810,lng:-51.1640},
+  {n:"AAL Heimtal",b:"Heimtal",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2850,lng:-51.1490},
+  {n:"AAL Parigot de Souza 1",b:"Conj. Parigot de Souza 1",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2760,lng:-51.1550},
+  {n:"AAL Parigot de Souza 2",b:"Parigot de Souza 2",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2770,lng:-51.1560},
+  {n:"AAL Semíramis",b:"Milton Gavetti",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2740,lng:-51.1710},
+  {n:"AAL Carnascialli",b:"Carnascialli",t:"Academia ao Ar Livre",r:"Norte",lat:-23.2760,lng:-51.1550},
+  {n:"AAL Barragem Lago Igapó",b:"Igapó",t:"Academia ao Ar Livre",r:"Sul",lat:-23.3320,lng:-51.1870},
+  {n:"AAL Cafezal I",b:"Cafezal 1",t:"Academia ao Ar Livre",r:"Sul",lat:-23.3700,lng:-51.1770},
+  {n:"AAL Ouro Branco",b:"Ouro Branco",t:"Academia ao Ar Livre",r:"Sul",lat:-23.3750,lng:-51.2050},
+  {n:"AAL Jardim Pizza",b:"Roseira",t:"Academia ao Ar Livre",r:"Sul",lat:-23.3580,lng:-51.1950},
+  {n:"AAL Jardim Vale Azul",b:"Jardim Vale Azul",t:"Academia ao Ar Livre",r:"Sul",lat:-23.3620,lng:-51.1810},
+  {n:"AAL Conj. Três Marcos",b:"Conj. Três Marcos",t:"Academia ao Ar Livre",r:"Sul",lat:-23.3660,lng:-51.1960},
+  {n:"AAL Parque das Indústrias",b:"Indústrias",t:"Academia ao Ar Livre",r:"Sul",lat:-23.3740,lng:-51.1960},
+  {n:"AAL Aterro Lago Igapó",b:"Presidente",t:"Academia ao Ar Livre",r:"Oeste",lat:-23.3270,lng:-51.2010},
+  {n:"AAL Jardim Leonor",b:"Jd Leonor",t:"Academia ao Ar Livre",r:"Oeste",lat:-23.3420,lng:-51.2150},
+  {n:"AAL Jardim Maracanã",b:"Jardim Maracanã",t:"Academia ao Ar Livre",r:"Oeste",lat:-23.3380,lng:-51.2200},
+  {n:"AAL Jardim Shangrilá",b:"Jardim ShangriLá",t:"Academia ao Ar Livre",r:"Oeste",lat:-23.3410,lng:-51.2270},
+  {n:"AAL Jardim Santiago",b:"Santiago",t:"Academia ao Ar Livre",r:"Oeste",lat:-23.3460,lng:-51.2190},
+  {n:"AAL Jardim Sabará",b:"Sabará I",t:"Academia ao Ar Livre",r:"Oeste",lat:-23.3390,lng:-51.2130},
+  {n:"AAL Serra da Esperança",b:"Bandeirantes",t:"Academia ao Ar Livre",r:"Oeste",lat:-23.3500,lng:-51.2350},
+  {n:"AAL Alexandre Urbanas",b:"Conj. Alexandre Urbanas",t:"Academia ao Ar Livre",r:"Leste",lat:-23.3180,lng:-51.1230},
+  {n:"AAL Jardim Morumbi",b:"Morumbi",t:"Academia ao Ar Livre",r:"Leste",lat:-23.3150,lng:-51.1410},
+  {n:"AAL Praça Nishinomiya",b:"Bairro Aeroporto",t:"Academia ao Ar Livre",r:"Leste",lat:-23.3100,lng:-51.1330},
+  {n:"AAL Parque Tecnológico",b:"Indusville",t:"Academia ao Ar Livre",r:"Leste",lat:-23.3080,lng:-51.1280},
+  {n:"AAL Guaravera",b:"Guaravera",t:"Academia ao Ar Livre",r:"Distrito",lat:-23.3900,lng:-51.1400},
+  {n:"AAL Irerê",b:"Irerê",t:"Academia ao Ar Livre",r:"Distrito",lat:-23.2500,lng:-51.1200},
+  {n:"Campo de Futebol Zerão",b:"Centro",t:"Campo de Futebol",r:"Central",lat:-23.3020,lng:-51.1800},
+  {n:"Campo de Futebol Vila Brasil",b:"Vila Brasil",t:"Campo de Futebol",r:"Central",lat:-23.3060,lng:-51.1730},
+  {n:"Campo de Futebol Vale Verde",b:"Quebec",t:"Campo de Futebol",r:"Central",lat:-23.3070,lng:-51.1690},
+  {n:"Campo de Futebol Carnascialli",b:"Carnascialli",t:"Campo de Futebol",r:"Norte",lat:-23.2760,lng:-51.1550},
+  {n:"Campo de Futebol Ouro Verde I",b:"Ouro Verde",t:"Campo de Futebol",r:"Norte",lat:-23.2710,lng:-51.1470},
+  {n:"Campo de Futebol João Paz",b:"Conj. João Paz",t:"Campo de Futebol",r:"Norte",lat:-23.2840,lng:-51.1490},
+  {n:"Campo de Futebol Lago Norte",b:"Milton Gavetti",t:"Campo de Futebol",r:"Norte",lat:-23.2755,lng:-51.1715},
+  {n:"Campo de Futebol Parigot",b:"Parigot de Souza 2",t:"Campo de Futebol",r:"Norte",lat:-23.2770,lng:-51.1570},
+  {n:"Campo de Futebol Vivi Xavier",b:"Vivi Xavier",t:"Campo de Futebol",r:"Norte",lat:-23.2785,lng:-51.1665},
+  {n:"Campo de Futebol Ouro Verde II",b:"Ouro Verde",t:"Campo de Futebol",r:"Norte",lat:-23.2700,lng:-51.1460},
+  {n:"Campo de Futebol Cafezal",b:"Cafezal",t:"Campo de Futebol",r:"Sul",lat:-23.3660,lng:-51.1790},
+  {n:"Campo de Futebol Jd. Igapó",b:"Jardim Igapó",t:"Campo de Futebol",r:"Sul",lat:-23.3540,lng:-51.1930},
+  {n:"Campo de Futebol Monte Belo",b:"Monte Belo",t:"Campo de Futebol",r:"Sul",lat:-23.3800,lng:-51.1830},
+  {n:"Campo de Futebol São Lourenço",b:"São Lourenço",t:"Campo de Futebol",r:"Sul",lat:-23.3760,lng:-51.2010},
+  {n:"Campo de Futebol Jd. Três Marcos",b:"Conj. Três Marcos",t:"Campo de Futebol",r:"Sul",lat:-23.3670,lng:-51.1955},
+  {n:"Campo de Futebol Aterro Igapó",b:"Jd Maringá",t:"Campo de Futebol",r:"Oeste",lat:-23.3260,lng:-51.2020},
+  {n:"Campo de Futebol Jd. Leonor",b:"Leonor",t:"Campo de Futebol",r:"Oeste",lat:-23.3440,lng:-51.2160},
+  {n:"Campo de Futebol Santiago",b:"Santiago",t:"Campo de Futebol",r:"Oeste",lat:-23.3480,lng:-51.2210},
+  {n:"Campo de Futebol Sabará I",b:"Sabará I",t:"Campo de Futebol",r:"Oeste",lat:-23.3400,lng:-51.2110},
+  {n:"Campo de Futebol Jd. do Sol",b:"Jd do Sol",t:"Campo de Futebol",r:"Oeste",lat:-23.3350,lng:-51.2240},
+  {n:"Campo de Futebol Vila Industrial",b:"Industrial",t:"Campo de Futebol",r:"Oeste",lat:-23.3360,lng:-51.2260},
+  {n:"Campo de Futebol Aeroporto",b:"Bairro Aeroporto",t:"Campo de Futebol",r:"Leste",lat:-23.3120,lng:-51.1310},
+  {n:"Campo de Futebol Antares",b:"Antares",t:"Campo de Futebol",r:"Leste",lat:-23.3140,lng:-51.1390},
+  {n:"Campo de Futebol Vila Ricardo",b:"Vila Ricardo",t:"Campo de Futebol",r:"Leste",lat:-23.3170,lng:-51.1350},
+  {n:"Campo de Futebol Guaravera",b:"Guaravera",t:"Campo de Futebol",r:"Distrito",lat:-23.3900,lng:-51.1400},
+  {n:"Campo de Futebol Warta",b:"Warta",t:"Campo de Futebol",r:"Distrito",lat:-23.3100,lng:-51.0800},
+  {n:"Quadra Poliesportiva Zerão",b:"Centro",t:"Quadra Poliesportiva",r:"Central",lat:-23.3018,lng:-51.1795},
+  {n:"Quadra Poliesportiva Vila Nova",b:"Vila Nova",t:"Quadra Poliesportiva",r:"Central",lat:-23.3042,lng:-51.1755},
+  {n:"Quadra Poliesportiva Bosque Central",b:"Centro",t:"Quadra Poliesportiva",r:"Central",lat:-23.3055,lng:-51.1705},
+  {n:"Quadra Poliesportiva Vila Brasil",b:"Vila Brasil",t:"Quadra Poliesportiva",r:"Central",lat:-23.3065,lng:-51.1725},
+  {n:"Quadra Poliesportiva Lago Norte",b:"Milton Gavetti",t:"Quadra Poliesportiva",r:"Norte",lat:-23.2745,lng:-51.1715},
+  {n:"Quadra Poliesportiva Parigot",b:"Conj. Parigot de Souza",t:"Quadra Poliesportiva",r:"Norte",lat:-23.2770,lng:-51.1570},
+  {n:"Quadra Poliesportiva Tocantins",b:"Jd Tocantins",t:"Quadra Poliesportiva",r:"Norte",lat:-23.2800,lng:-51.1510},
+  {n:"Quadra Poliesportiva Bandeirantes",b:"Bandeirantes",t:"Quadra Poliesportiva",r:"Oeste",lat:-23.3510,lng:-51.2320},
+  {n:"Quadra Poliesportiva Leonor",b:"Jd Leonor",t:"Quadra Poliesportiva",r:"Oeste",lat:-23.3430,lng:-51.2170},
+  {n:"Quadra Poliesportiva Jd. Esperança",b:"Esperança",t:"Quadra Poliesportiva",r:"Sul",lat:-23.3680,lng:-51.1950},
+  {n:"Quadra Poliesportiva Monte Belo",b:"J. Monte Belo",t:"Quadra Poliesportiva",r:"Sul",lat:-23.3790,lng:-51.1840},
+  {n:"Quadra Poliesportiva Antares",b:"Jd Antares",t:"Quadra Poliesportiva",r:"Leste",lat:-23.3145,lng:-51.1385},
+  {n:"Quadra de Basquete Guanabara",b:"Guanabara",t:"Quadra Poliesportiva",r:"Sul",lat:-23.3560,lng:-51.1920},
+  {n:"Quadra de Areia Aterro Igapó",b:"Jd Maringá",t:"Quadra de Areia",r:"Oeste",lat:-23.3265,lng:-51.2025},
+  {n:"Ginásio Moringão",b:"Boa Vista",t:"Ginásio de Esportes",r:"Central",lat:-23.3030,lng:-51.1710},
+  {n:"Ginásio Maria Cecília",b:"Maria Cecília",t:"Ginásio de Esportes",r:"Norte",lat:-23.2790,lng:-51.1595},
+  {n:"Ginásio Bandeirantes",b:"Jd Bandeirantes",t:"Ginásio de Esportes",r:"Oeste",lat:-23.3505,lng:-51.2315},
+  {n:"Ginásio Zona Sul",b:"Parque das Industrias",t:"Ginásio de Esportes",r:"Sul",lat:-23.3740,lng:-51.1960},
+  {n:"Arena Meu Campinho Jd Leonor",b:"Jardim Leonor",t:"Arena Meu Campinho",r:"Oeste",lat:-23.3425,lng:-51.2155},
+  {n:"Arena Meu Campinho Bandeirantes",b:"Bandeirantes",t:"Arena Meu Campinho",r:"Oeste",lat:-23.3515,lng:-51.2340},
+  {n:"Arena Meu Campinho Maria Cecília",b:"Maria Cecília",t:"Arena Meu Campinho",r:"Norte",lat:-23.2795,lng:-51.1600},
+  {n:"Arena Meu Campinho Cafezal",b:"Cj. Cafezal",t:"Arena Meu Campinho",r:"Sul",lat:-23.3670,lng:-51.1800},
+  {n:"Mini Pista de Skate Ernani",b:"Ernani Moura Lima",t:"Pista de Skate",r:"Leste",lat:-23.3190,lng:-51.1320},
+  {n:"Pista de BMX Supercross",b:"Alpes",t:"Pista de Bicicross",r:"Norte",lat:-23.2720,lng:-51.1450},
+  {n:"Pista de Skate Jd. da Luz",b:"Jardim da Luz",t:"Pista de Skate",r:"Leste",lat:-23.3160,lng:-51.1360},
+  {n:"Pista de Skate Castelo Branco",b:"Jd. Presidente",t:"Pista de Skate",r:"Oeste",lat:-23.3370,lng:-51.2300},
+  {n:"Praça da Juventude Norte",b:"Santa Monica",t:"Praça da Juventude",r:"Norte",lat:-23.2740,lng:-51.1460},
+  {n:"Praça da Juventude Sul",b:"Ouro Branco",t:"Praça da Juventude",r:"Sul",lat:-23.3760,lng:-51.2060},
+  {n:"Autódromo Int. Ayrton Senna",b:"Jardim dos Alpes I",t:"Autódromo",r:"Norte",lat:-23.2735,lng:-51.1435},
+];
+
+const GRUPOS=[
+  {nome:"Pelada do Zerão",sport:"Futebol",local:"Campo de Futebol Zerão",bairro:"Centro",reg:"Central",mem:18,avs:["RM","JS","CA"],extra:15,dias:"Ter/Qui 19h–21h",fds:"Sáb 07h–09h"},
+  {nome:"Corredores do Igapó",sport:"Corrida",local:"AAL Barragem Lago Igapó",bairro:"Igapó",reg:"Sul",mem:34,avs:["BL","MT","SN"],extra:31,dias:"Seg/Qua/Sex 06h–07h30",fds:"Dom 07h–09h"},
+  {nome:"Basquete Maracanã",sport:"Basquete",local:"Quadra Pol. Jd. Maracanã",bairro:"Maracanã",reg:"Oeste",mem:12,avs:["PO","KS","LR"],extra:9,dias:"Qua/Sex 18h–20h",fds:"Sáb 09h–11h"},
+  {nome:"Skate Crew Ernani",sport:"Skate",local:"Mini Pista de Skate Ernani",bairro:"Ernani Moura Lima",reg:"Leste",mem:9,avs:["AG","VH","NF"],extra:6,dias:"Qua 16h–18h",fds:"Sáb/Dom 14h–18h"},
+  {nome:"Vôlei Zerão",sport:"Vôlei",local:"Quadra de Areia Aterro Igapó",bairro:"Jd Maringá",reg:"Oeste",mem:22,avs:["GP","TM","RB"],extra:19,dias:"Ter 17h30–19h30",fds:"Dom 08h–10h"},
+  {nome:"Ciclistas do Igapó",sport:"Ciclismo",local:"AAL Lago Igapó II",bairro:"Guanabara",reg:"Central",mem:15,avs:["MF","AL"],extra:13,dias:"Sáb 06h–09h",fds:"Dom 06h–09h"},
+  {nome:"Pelada da Vila Nova",sport:"Futebol",local:"Campo de Futebol Vila Brasil",bairro:"Vila Brasil",reg:"Central",mem:20,avs:["RS","TK","PM"],extra:17,dias:"Sex 19h–21h",fds:"Dom 08h–10h"},
+  {nome:"BMX Norte",sport:"Skate",local:"Pista de BMX Supercross",bairro:"Alpes",reg:"Norte",mem:8,avs:["JD","CV"],extra:6,dias:"Qua/Sex 15h–17h",fds:"Sáb 13h–17h"},
+];
+
+let curReg='Todas',curTp='Todos',curSrch='';
+let mapScale=1,mapOffX=0,mapOffY=0;
+let isDrag=false,lastX=0,lastY=0,lastTX=0,lastTY=0;
+let mapFT='todos',grpF='todos';
+let selDate=null,selSlot=null,agdOpen=false;
+let canvas,ctx,mapW,mapH,pins=[],hovPin=null;
+let deferredPrompt=null;
+
+const LAT_MIN=-23.40,LAT_MAX=-23.26,LNG_MIN=-51.25,LNG_MAX=-51.12;
+
+function getColor(t){
+  if(t.includes('Academia')) return '#1D9E75';
+  if(t.includes('Campo')) return '#378ADD';
+  if(t.includes('Quadra')||t.includes('Areia')) return '#BA7517';
+  if(t.includes('Ginásio')||t.includes('Complexo')||t.includes('Piscina')) return '#D4537E';
+  return '#7F77DD';
+}
+function getBdCls(r){
+  return {Norte:'bn',Sul:'bs',Leste:'bl',Oeste:'bo',Central:'bc',Distrito:'bd2'}[r]||'bc';
+}
+function getIconCls(t){
+  if(t.includes('Academia')) return 't-a';
+  if(t.includes('Campo')) return 't-c';
+  if(t.includes('Quadra')||t.includes('Areia')) return 't-q';
+  if(t.includes('Ginásio')||t.includes('Complexo')) return 't-g';
+  if(t.includes('Arena')) return 't-ar';
+  return 't-p';
+}
+function getEmoji(t){
+  if(t.includes('Academia')) return '💪';
+  if(t.includes('Campo')) return '⚽';
+  if(t.includes('Quadra')) return '🏀';
+  if(t.includes('Areia')) return '🏐';
+  if(t.includes('Ginásio')||t.includes('Piscina')) return '🏟';
+  if(t.includes('Arena')) return '⚽';
+  if(t.includes('Pista')||t.includes('Bicicross')) return '🛹';
+  return '🌿';
+}
+
+// MAP
+function latLngToXY(lat,lng){
+  const px=(lng-LNG_MIN)/(LNG_MAX-LNG_MIN);
+  const py=(lat-LAT_MIN)/(LAT_MAX-LAT_MIN);
+  const cx=mapW/2+mapOffX,cy=mapH/2+mapOffY;
+  const rng=Math.min(mapW,mapH)*0.44*mapScale;
+  return {x:cx+(px-0.5)*2*rng*(mapW/mapH*0.65),y:cy+(0.5-py)*2*rng*0.8};
+}
+function buildPins(){
+  pins=LOCAIS.filter(l=>mapFT==='todos'||l.t.includes(mapFT)).map(l=>{
+    const {x,y}=latLngToXY(l.lat,l.lng);
+    return {x,y,l,color:getColor(l.t)};
+  });
+}
+function drawMap(){
+  if(!ctx) return;
+  ctx.clearRect(0,0,mapW,mapH);
+  ctx.fillStyle='#e8e4db'; ctx.fillRect(0,0,mapW,mapH);
+  ctx.strokeStyle='#d0ccc4'; ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const y=mapH*i/4; ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(mapW,y);ctx.stroke();
+    const x=mapW*i/4; ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,mapH);ctx.stroke();
+  }
+  [{l:'Centro',lat:-23.305,lng:-51.177},{l:'Norte',lat:-23.278,lng:-51.157},
+   {l:'Sul',lat:-23.362,lng:-51.192},{l:'Leste',lat:-23.315,lng:-51.135},
+   {l:'Oeste',lat:-23.344,lng:-51.221}].forEach(r=>{
+    const {x,y}=latLngToXY(r.lat,r.lng);
+    ctx.font='500 10px sans-serif'; ctx.fillStyle='rgba(100,96,88,0.45)';
+    ctx.textAlign='center'; ctx.fillText(r.l,x,y);
+  });
+  pins.forEach(p=>{
+    const h=hovPin&&hovPin===p;
+    ctx.beginPath(); ctx.arc(p.x,p.y,h?7:4.5,0,Math.PI*2);
+    ctx.fillStyle=p.color; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+  });
+}
+function initMap(){
+  canvas=document.getElementById('map-canvas');
+  const wrap=document.getElementById('map-wrap');
+  mapW=wrap.clientWidth; mapH=wrap.clientHeight;
+  canvas.width=mapW; canvas.height=mapH;
+  ctx=canvas.getContext('2d');
+  buildPins(); drawMap();
+  // Mouse
+  canvas.addEventListener('mousemove',onMouseMove);
+  canvas.addEventListener('click',onMapClick);
+  canvas.addEventListener('mousedown',e=>{isDrag=true;lastX=e.clientX;lastY=e.clientY});
+  canvas.addEventListener('mouseup',()=>isDrag=false);
+  canvas.addEventListener('mouseleave',()=>{isDrag=false;hovPin=null;drawMap();document.getElementById('map-tt').style.display='none'});
+  // Touch
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];isDrag=true;lastTX=t.clientX;lastTY=t.clientY},{passive:false});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!isDrag) return;const t=e.touches[0];mapOffX+=t.clientX-lastTX;mapOffY+=t.clientY-lastTY;lastTX=t.clientX;lastTY=t.clientY;buildPins();drawMap();},{passive:false});
+  canvas.addEventListener('touchend',e=>{isDrag=false;const t=e.changedTouches[0];const r=canvas.getBoundingClientRect();const mx=t.clientX-r.left,my=t.clientY-r.top;let found=null;for(const p of pins){if(Math.hypot(p.x-mx,p.y-my)<14){found=p;break;}}if(found) showMapSel(found);},{passive:false});
+}
+function onMouseMove(e){
+  if(isDrag){const dx=e.clientX-lastX,dy=e.clientY-lastY;mapOffX+=dx;mapOffY+=dy;lastX=e.clientX;lastY=e.clientY;buildPins();drawMap();return;}
+  const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  let found=null;
+  for(const p of pins){if(Math.hypot(p.x-mx,p.y-my)<9){found=p;break;}}
+  if(found!==hovPin){hovPin=found;drawMap();}
+  const tt=document.getElementById('map-tt');
+  if(found){tt.style.display='block';tt.style.left=Math.min(mx+10,mapW-185)+'px';tt.style.top=Math.max(my-60,4)+'px';tt.innerHTML=`<strong>${found.l.n}</strong><br><span style="color:#888780">${found.l.b} · ${found.l.r}</span>`;}
+  else tt.style.display='none';
+}
+function onMapClick(e){
+  const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  for(const p of pins){if(Math.hypot(p.x-mx,p.y-my)<9){showMapSel(p);break;}}
+}
+function showMapSel(p){
+  document.getElementById('map-sel').innerHTML=`<strong style="color:#1a1a18">${p.l.n}</strong> · ${p.l.b} · <span class="bd ${getBdCls(p.l.r)}">${p.l.r}</span>`;
+}
+function mapFilter(type,el){mapFT=type;document.querySelectorAll('#map-filters .flt').forEach(b=>b.classList.remove('on'));el.classList.add('on');buildPins();drawMap();}
+function mapZoom(f){mapScale=Math.min(4,Math.max(0.5,mapScale*f));buildPins();drawMap();}
+function mapReset(){mapScale=1;mapOffX=0;mapOffY=0;buildPins();drawMap();}
+
+// LOCAIS
+function renderLocais(){
+  const data=LOCAIS.filter(l=>{
+    const rM=curReg==='Todas'||l.r===curReg;
+    const tM=curTp==='Todos'||l.t.includes(curTp);
+    const sM=!curSrch||l.n.toLowerCase().includes(curSrch)||l.b.toLowerCase().includes(curSrch);
+    return rM&&tM&&sM;
+  });
+  document.getElementById('lcnt').textContent=`Mostrando ${data.length} espaço${data.length!==1?'s':''}`;
+  document.getElementById('lloc').innerHTML=data.map(l=>`
+    <div class="li">
+      <div class="lic ${getIconCls(l.t)}">${getEmoji(l.t)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="in">${l.n}</div>
+        <div class="is">${l.b} · ${l.t}</div>
+        <span class="bd ${getBdCls(l.r)}">${l.r}</span>
+      </div>
+    </div>`).join('')||'<div style="padding:16px;text-align:center;color:#888780;font-size:12px">Nenhum espaço encontrado</div>';
+}
+function filtReg(r,el){curReg=r;document.querySelectorAll('.rg').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');renderLocais();}
+function filtTp(t,el){curTp=t;document.querySelectorAll('#sc-locais .flt').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderLocais();}
+function filtSrch(v){curSrch=v.toLowerCase();renderLocais();}
+
+// GRUPOS
+const avCls=['av1','av2','av3','av4','av5'];
+function renderGrupos(){
+  const data=grpF==='todos'?GRUPOS:GRUPOS.filter(g=>g.sport===grpF);
+  document.getElementById('grp-list').innerHTML=data.map(g=>`
+    <div class="gc">
+      <div class="gh">
+        <div>
+          <div class="gn">${g.sport==='Futebol'?'⚽':g.sport==='Corrida'?'🏃':g.sport==='Basquete'?'🏀':g.sport==='Vôlei'?'🏐':g.sport==='Skate'?'🛹':'🚲'} ${g.nome}</div>
+          <div class="gm">${g.local} · ${g.bairro} · ${g.reg} · ${g.mem} membros</div>
+        </div>
+        <button class="jb">Entrar</button>
+      </div>
+      <div class="hg">
+        <div class="hs"><div class="hd">${g.dias.split(' ')[0]}</div><div class="ht">${g.dias.split(' ').slice(1).join(' ')}</div></div>
+        <div class="hs"><div class="hd">Final de semana</div><div class="ht">${g.fds}</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-top:7px;flex-wrap:wrap;align-items:center">
+        ${g.avs.map((a,i)=>`<div class="av ${avCls[i%5]}">${a}</div>`).join('')}
+        <div class="av avm">+${g.extra}</div>
+      </div>
+    </div>`).join('');
+}
+function filtGrp(t,el){grpF=t;document.querySelectorAll('#sc-grupos .flt').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderGrupos();}
+
+// CADASTRO
+function setCad(t){
+  document.getElementById('form-ind').style.display=t==='ind'?'block':'none';
+  document.getElementById('form-grp').style.display=t==='grp'?'block':'none';
+  document.getElementById('ci').classList.toggle('on',t==='ind');
+  document.getElementById('cg').classList.toggle('on',t==='grp');
+}
+function submitInd(){
+  const n=document.getElementById('f-nome').value.trim();
+  const e=document.getElementById('f-email').value.trim();
+  const err=document.getElementById('err-ind');
+  if(!n){err.textContent='Informe seu nome.';err.style.display='block';return;}
+  if(!e||!e.includes('@')){err.textContent='Informe um e-mail válido.';err.style.display='block';return;}
+  err.style.display='none';
+  alert(`Perfil criado com sucesso!\nBem-vindo(a), ${n}!`);
+}
+function submitGrp(){
+  const n=document.getElementById('g-nome').value.trim();
+  const l=document.getElementById('g-local-sel').value;
+  const h=document.getElementById('g-hora').value.trim();
+  const err=document.getElementById('err-grp');
+  if(!n){err.textContent='Informe o nome do grupo.';err.style.display='block';return;}
+  if(!l||l.includes('nenhum')){err.textContent='Selecione um local da base FEL.';err.style.display='block';return;}
+  if(!h){err.textContent='Informe os horários de treino.';err.style.display='block';return;}
+  err.style.display='none';
+  alert(`Grupo "${n}" cadastrado no local:\n${l}\nHorários: ${h}`);
+}
+function srchLocal(v){
+  const res=document.getElementById('srch-res');
+  if(v.length<2){res.style.display='none';return;}
+  const m=LOCAIS.filter(l=>l.n.toLowerCase().includes(v.toLowerCase())||l.b.toLowerCase().includes(v.toLowerCase())).slice(0,8);
+  if(!m.length){res.style.display='none';return;}
+  res.innerHTML=m.map(l=>`<div class="srch-item" onclick="pickLocal('${(l.n+' — '+l.b).replace(/'/g,"\\'")}')">${l.n}<br><span style="color:#888780;font-size:10px">${l.b} · ${l.r}</span></div>`).join('');
+  res.style.display='block';
+}
+function pickLocal(v){document.getElementById('g-local').value='';document.getElementById('g-local-sel').value=v;document.getElementById('srch-res').style.display='none';}
+document.addEventListener('click',e=>{if(!e.target.closest('.local-srch'))document.getElementById('srch-res').style.display='none';});
+
+// AGENDAMENTO
+const taken={6:[0,2],8:[1,3,4],12:[0],15:[2,3],20:[1],22:[0,1,2]};
+const slots=['07:00–09:00','09:00–11:00','11:00–13:00','13:00–15:00','15:00–17:00','17:00–19:00','19:00–21:00'];
+function buildCal(){
+  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  document.getElementById('cal-head').innerHTML=days.map(d=>`<div class="cal-day">${d}</div>`).join('');
+  let h=''; for(let i=0;i<2;i++) h+=`<div class="cal-cell dis"></div>`;
+  for(let d=1;d<=30;d++){
+    const o=taken[d]&&taken[d].length>0;
+    h+=`<div class="cal-cell ${d===selDate?'sel':o?'occ':''}" onclick="pickDate(${d})">${d}</div>`;
+  }
+  document.getElementById('cal-body').innerHTML=h;
+}
+function pickDate(d){
+  selDate=d;selSlot=null;document.getElementById('conf-box').style.display='none';
+  buildCal();
+  const tk=taken[d]||[];
+  document.getElementById('slots-title').style.display='block';
+  document.getElementById('slot-grid').innerHTML=slots.map((s,i)=>{
+    const t=tk.includes(i);
+    return `<div class="slot${t?' taken':''}" onclick="${t?'':` pickSlot(${i})`}">${s}${t?'<br><small>Ocupado</small>':''}</div>`;
+  }).join('');
+}
+function pickSlot(i){
+  selSlot=i;
+  document.querySelectorAll('.slot').forEach((s,j)=>s.classList.toggle('sel',j===i));
+  const local=document.querySelector('#form-agd select').value;
+  const conf=document.getElementById('conf-box');
+  conf.style.display='block';
+  conf.innerHTML=`<strong>✅ Reserva confirmada!</strong><br>${local}<br>Setembro ${selDate} · ${slots[selSlot]}<br><small>Código: LDA-${selDate}${selSlot}${Math.floor(Math.random()*900+100)}</small>`;
+}
+function toggleAgd(){
+  agdOpen=!agdOpen;
+  document.getElementById('form-agd').style.display=agdOpen?'block':'none';
+  document.getElementById('agd-toggle-lbl').textContent=agdOpen?'− Fechar agendamento':'+ Agendar uso de local';
+  if(agdOpen) buildCal();
+}
+function toggleFlt(el){el.classList.toggle('on');}
+
+// NAV
+function showSc(id,btn){
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sc-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='mapa'&&!ctx) setTimeout(initMap,60);
+}
+
+// PWA INSTALL
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click',async()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+document.getElementById('install-close').addEventListener('click',()=>{
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// SERVICE WORKER
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>console.log('SW registrado')).catch(()=>{});
+}
+
+renderLocais();
+renderGrupos();
+setTimeout(initMap,100);
+</script>
+</body>
+</html>

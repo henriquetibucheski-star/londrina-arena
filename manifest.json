@@ -1,0 +1,21 @@
+{
+  "name": "LondrinaArena",
+  "short_name": "LondrinaArena",
+  "description": "283 espaços esportivos públicos de Londrina — grupos, torneios e agendamento",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1D9E75",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["sports", "lifestyle"],
+  "shortcuts": [
+    { "name": "Mapa de Locais", "url": "/index.html#mapa", "description": "Ver mapa interativo" },
+    { "name": "Meus Grupos",    "url": "/index.html#grupos", "description": "Grupos esportivos" },
+    { "name": "Torneios",       "url": "/index.html#torneios", "description": "Chaves e torneios" }
+  ]
+}
